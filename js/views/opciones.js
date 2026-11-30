@@ -30,12 +30,14 @@ function renderOpcionesView(){
           ${tipo==='producto'?`<div style="padding:8px 14px 0;font-size:12px;color:var(--text-muted)">Lo que se entrega en cada tarea (ej. nota de prensa, video, gráfica). Es opcional y se pueden elegir varios. Si quitas uno, las tareas que lo tienen lo conservan.</div>`:''}
           ${tipo==='programa'?`<div style="padding:8px 14px 0;font-size:12px;color:var(--text-muted)">Programas de UFROmedios. Se elige en cada capítulo (tareas de tipo Producción Programa). Si quitas uno, los capítulos que lo tienen lo conservan.</div>`:''}
           ${tipo==='tipo_contenido'?`<div style="padding:8px 14px 0;font-size:12px;color:var(--text-muted)">Tema de cada invitado de un capítulo (ej. Salud, Deportes). Si quitas uno, los invitados que lo tienen lo conservan.</div>`:''}
-          <div style="padding:8px 0">
+          ${esDirector()&&valores.length>1?`<div style="padding:8px 14px 0;font-size:11px;color:var(--text-faint)">Arrastra ⠿ para cambiar el orden en que aparecen al crear tareas.</div>`:''}
+          <div style="padding:8px 0" data-tipo="${tipo}">
             ${valores.length===0
               ? `<div class="empty" style="padding:16px"><p>Sin opciones aún</p></div>`
               : valores.map((v,i)=>`
-                <div style="display:flex;align-items:center;gap:10px;padding:8px 14px;border-bottom:1px solid var(--border)">
-                  <span style="width:20px;height:20px;border-radius:50%;background:var(--primary-light);color:var(--primary-dark);font-size:10px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0">${i+1}</span>
+                <div class="op-fila" data-valor="${escHtml(v)}" style="display:flex;align-items:center;gap:10px;padding:8px 14px;border-bottom:1px solid var(--border)">
+                  ${esDirector()&&valores.length>1?`<span class="op-arrastre" title="Arrastrar para ordenar" onpointerdown="iniciarArrastreOpcion(event)">⠿</span>`:''}
+                  <span class="op-num" style="width:20px;height:20px;border-radius:50%;background:var(--primary-light);color:var(--primary-dark);font-size:10px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0">${i+1}</span>
                   <span style="flex:1;font-size:13px">${v}</span>
                   ${esDirector()?`<button class="btn btn-sm btn-danger" onclick="deleteOpcion('${tipo}','${v.replace(/'/g,"\\'")}')">✕</button>`:''}
                 </div>`).join('')}
@@ -50,6 +52,55 @@ function renderOpcionesView(){
       }).join('')}
     </div>
     ${esDirector()?unificarSolicitantesHTML():''}`;
+}
+
+// ── Ordenar arrastrando (mouse y pantalla táctil) ──────────
+// Se mueve la fila mientras se arrastra y, al soltar, se guarda el nuevo orden de toda la lista.
+function iniciarArrastreOpcion(e){
+  const fila = e.target.closest('.op-fila');
+  const lista = fila?.parentElement;
+  if(!fila || !lista) return;
+  e.preventDefault();
+  const ordenInicial = filasOrden(lista).join('\n');
+  fila.classList.add('op-arrastrando');
+  const mover = ev=>{
+    const otra = [...lista.querySelectorAll('.op-fila')].find(f=>{
+      if(f===fila) return false;
+      const r = f.getBoundingClientRect();
+      return ev.clientY > r.top && ev.clientY < r.bottom;
+    });
+    if(!otra) return;
+    const r = otra.getBoundingClientRect();
+    lista.insertBefore(fila, ev.clientY < r.top + r.height/2 ? otra : otra.nextSibling);
+    lista.querySelectorAll('.op-num').forEach((n,i)=>{ n.textContent = i+1; });
+  };
+  const soltar = ()=>{
+    document.removeEventListener('pointermove', mover);
+    document.removeEventListener('pointerup', soltar);
+    document.removeEventListener('pointercancel', soltar);
+    fila.classList.remove('op-arrastrando');
+    const valores = filasOrden(lista);
+    if(valores.join('\n') !== ordenInicial) guardarOrdenOpciones(lista.dataset.tipo, valores);
+  };
+  document.addEventListener('pointermove', mover);
+  document.addEventListener('pointerup', soltar);
+  document.addEventListener('pointercancel', soltar);
+}
+function filasOrden(lista){ return [...lista.querySelectorAll('.op-fila')].map(f=>f.dataset.valor); }
+
+async function guardarOrdenOpciones(tipo, valores){
+  const anterior = state.opciones[tipo];
+  state.opciones[tipo] = valores;
+  setSyncing(true);
+  try{
+    await callAPI('ordenarOpciones', {tipo, valores});
+    showToast('Orden guardado ✓');
+  } catch(e){
+    state.opciones[tipo] = anterior;
+    render();
+    showToast('Error al guardar el orden: '+e.message);
+  }
+  finally{ setSyncing(false); }
 }
 
 async function agregarOpcion(tipo){

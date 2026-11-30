@@ -170,7 +170,7 @@ async function resolverAcceso(sesion, verComo) {
 // ── Permisos (tabla "Quién hace qué" del manual del equipo) ─
 // Devuelve el motivo si el rol no puede hacer la acción, o null si puede.
 // actual = fila actual de la tarea o persona que se modifica.
-const SOLO_DIRECTORA = ['addPersona', 'deletePersona', 'addCoordinacion', 'deleteCoordinacion', 'addOpcion', 'deleteOpcion',
+const SOLO_DIRECTORA = ['addPersona', 'deletePersona', 'addCoordinacion', 'deleteCoordinacion', 'addOpcion', 'deleteOpcion', 'ordenarOpciones',
   'unificarSolicitante', 'ignorarSolicitantes', 'restaurarSolicitantes'];
 const CAMPOS_INTEGRANTE = ['status', 'descripcion', 'link'];
 const ESTADOS_INTEGRANTE = ['todo', 'progress', 'review'];
@@ -752,6 +752,18 @@ export default async function handler(req, res) {
         if (motivo) return res.status(403).json({ error: motivo });
         const result = await sbPost('opciones', data);
         return res.json({ ok: true, data: result });
+      }
+
+      // Nuevo orden de una lista de Opciones (arrastrando): orden 1, 2, 3… según la posición
+      case 'ordenarOpciones': {
+        const motivo = denegar(acceso, action);
+        if (motivo) return res.status(403).json({ error: motivo });
+        const { tipo, valores } = data || {};
+        if (vacio(tipo) || !Array.isArray(valores) || valores.length > 200 || valores.some(v => typeof v !== 'string'))
+          return res.status(400).json({ error: 'Orden no válido' });
+        await Promise.all(valores.map((valor, i) => sbPatchWhere('opciones',
+          `tipo=eq.${encodeURIComponent(tipo)}&valor=eq.${encodeURIComponent(valor)}`, { orden: i + 1 })));
+        return res.json({ ok: true });
       }
 
       case 'deleteOpcion': {

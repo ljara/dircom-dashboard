@@ -278,6 +278,7 @@ tablero de muestra desenfocado. Desde v2.10.0 no hay otra forma de entrar (se re
 
 ## Historial de versiones
 
+- **v2.23.0** (2026-11-30) — 🏷 Opciones: Administración ordena cada lista arrastrando desde ⠿ (mouse o pantalla táctil); el orden (`opciones.orden`) se guarda al soltar con la acción `ordenarOpciones` y es el de los desplegables
 - **v2.22.0** (2026-11-30) — Productos de la tarea: varios por tarea, opcionales, en un desplegable con casillas (lista `producto` en 🏷 Opciones, solo Administración). Se ven en el detalle y en el bloque "Por producto" de Reportes y el PDF (`tareas.productos`, jsonb). Formulario de tarea más ancho
 - **v2.21.0** (2026-11-30) — Casilla "Enviar correo a las 8:00 del próximo día hábil" en el formulario de tarea, siempre visible y marcada sola de 18:00 a 8:00 y los fines de semana. El correo espera en `correos_pendientes` y sale a las 8:00 en punto (pg_cron de Supabase, con el cron de Vercel de respaldo): un solo correo por tarea, con sus datos finales; el aviso 🔔 sale al momento
 - **v2.20.0** (2026-11-27) — Hora opcional en la tarea (inicio y término, ambos opcionales) junto a la fecha límite. Se ve en la tarjeta, el detalle, el calendario (ordenado por hora), el correo de aviso y el Excel
