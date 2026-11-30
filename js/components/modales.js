@@ -55,6 +55,7 @@ function fueraDeHorario(){
 function openModal(type, item){
   document.getElementById('modal').style.display='flex';
   const inner=document.getElementById('modal-inner');
+  inner.classList.toggle('modal-ancho', type==='tarea');   // el formulario de tarea es más largo: va más ancho
   const isEdit = item !== null;
 
   if(type==='tarea'){
@@ -172,7 +173,10 @@ function openModal(type, item){
   }
 }
 
-function closeModal(){ document.getElementById('modal').style.display='none'; }
+function closeModal(){
+  document.getElementById('modal').style.display='none';
+  document.getElementById('modal-inner').classList.remove('modal-ancho');
+}
 
 // Permiso de una persona en el formulario: 'integrante' | 'gestiona' | 'gestionaCoord' | 'coordinador'
 function permisoPersona(p){
