@@ -6,7 +6,7 @@
   Versión: 2.22.0
   Fecha: 2026-11-30
   Changelog:
-  - v2.22.0 (2026-11-30): Correo a las 8:00 del próximo día hábil para lo que se asigna fuera de horario
+  - v2.22.0 (2026-11-30): Correo a las 8:00 del próximo día hábil para lo que se asigna fuera de horario; productos de la tarea
   - v2.21.0 (2026-11-27): Hora opcional en la tarea (inicio y término), visible en el calendario ordenado por hora
   - v2.20.0 (2026-11-23): La coordinación de la tarea se completa con la de la persona asignada; coordinadores/as asignan solo a su equipo
   - v2.19.0 (2026-11-20): Banner rojo fijo de tareas vencidas al entrar (no se cierra hasta ponerse al día)
@@ -189,6 +189,7 @@
             <div class="step-tip"><strong>🎙 Programas (UFROmedios):</strong> si el tipo de requerimiento es <strong>Producción Programa</strong>, cada tarea es un capítulo y aparece la sección <strong>🎙 Capítulo</strong>: eliges el <strong>programa</strong> (obligatorio) y, con <strong>＋ Agregar invitado</strong>, registras a cada invitado: nombre, cargo o institución (opcional), género (Mujer, Hombre u Otro), origen (UFRO o externo) y tipo de contenido (ej. Salud, Deportes). La fecha del capítulo es la fecha de la tarea. Los totales se calculan solos. Solo quienes pueden editar la tarea registran invitados.</div>
             <div class="step-tip"><strong>🕙 Hora (opcional):</strong> junto a la fecha límite puedes indicar la hora de inicio y, si quieres, la de término (por ejemplo, a qué hora sale y vuelve a la oficina quien va a una grabación con equipos). Se ve en la tarjeta, en el detalle y en el calendario, donde las tareas de cada día quedan ordenadas por hora. Si la dejas vacía, la tarea queda como siempre.</div>
             <div class="step-tip"><strong>📣 Campaña (opcional):</strong> si la tarea es parte de un macroproceso institucional, como <em>Admisión 2027</em>, elígelo en Campaña. Cada tarea lleva una campaña como máximo. La tarea muestra la etiqueta 📣 y se puede filtrar por campaña en "Todas las tareas" y en Reportes.</div>
+            <div class="step-tip"><strong>🧩 Productos (opcional):</strong> en Productos marca todo lo que se entrega en la tarea (por ejemplo, nota de prensa y video). Se pueden elegir varios. Se ven en el detalle de la tarea y en Reportes.</div>
           </div>
         </div>
         <div class="flow-step">
@@ -324,7 +325,7 @@
         <li>"Tareas recientes" muestra las 8 últimas tareas creadas</li>
         <li>El botón "📈 Reportes" lleva a los indicadores de gestión por período, con PDF y exportación a Excel</li>
         <li>Cada coordinación muestra badge ⚠ con el número de tareas vencidas</li>
-        <li>Solo Administración puede <strong>agregar o borrar personas</strong>, cambiar <strong>permisos</strong> y <strong>correos</strong>, crear o eliminar <strong>coordinaciones</strong> y agregar o quitar opciones de <strong>tipo de requerimiento</strong>, <strong>categoría</strong> y <strong>campaña</strong>. Para los demás esos botones no aparecen</li>
+        <li>Solo Administración puede <strong>agregar o borrar personas</strong>, cambiar <strong>permisos</strong> y <strong>correos</strong>, crear o eliminar <strong>coordinaciones</strong> y agregar o quitar opciones de <strong>tipo de requerimiento</strong>, <strong>categoría</strong>, <strong>campaña</strong> y <strong>producto</strong>. Para los demás esos botones no aparecen</li>
       </ul>
       <div class="alert" style="background:var(--blue-lt);color:#0C447C;border:1px solid #378ADD33;margin-top:10px">
         <strong>💡 Por qué el número puede no coincidir</strong> — "Carga por persona" cuenta solo las tareas pendientes, pero al hacer clic se listan todas las de esa persona, incluidas las completadas. Y si el dashboard está en "Esta semana" o "Este mes", los gráficos cuentan solo ese período, mientras que el listado muestra todas las tareas.
@@ -396,7 +397,7 @@
         <li><span><strong>Tiempo de resolución</strong> — días entre que se ingresa una tarea y se completa (promedio y mediana).</span></li>
         <li><span><strong>Cumplimiento de plazos</strong> — porcentaje de tareas completadas en o antes de su fecha límite.</span></li>
       </ul>
-      <p style="margin-top:10px">Cada indicador se compara con el período anterior de igual duración: la flecha es <span style="color:var(--green);font-weight:600">verde</span> cuando mejora y <span style="color:var(--red);font-weight:600">roja</span> cuando empeora. También verás el desglose por persona (carga de trabajo), coordinación, campaña, tipo de requerimiento, categoría y solicitante. La tabla de campañas solo aparece si hay tareas con campaña en el período. El bloque <strong>🎙 Invitados en programas</strong> suma los invitados de los capítulos de Producción Programa <strong>completados</strong> en el período, por género y por origen (UFRO o externo); también sale en el PDF y en columnas del Excel. Debajo vienen las tablas <strong>📻 Invitados por programa</strong> (con capítulos) y <strong>🗂 Invitados por tipo de contenido</strong>. El botón <strong>⬇ Invitados (CSV)</strong> descarga una fila por invitado, con las mismas columnas de la planilla que usaba UFRO Radio (tipo de contenido, invitado, género, programa, fecha) más el origen.</p>
+      <p style="margin-top:10px">Cada indicador se compara con el período anterior de igual duración: la flecha es <span style="color:var(--green);font-weight:600">verde</span> cuando mejora y <span style="color:var(--red);font-weight:600">roja</span> cuando empeora. También verás el desglose por persona (carga de trabajo), coordinación, campaña, tipo de requerimiento, categoría y solicitante. La tabla de campañas solo aparece si hay tareas con campaña en el período. La tabla <strong>🧩 Por producto</strong> aparece si hay tareas con productos: una tarea con varios productos cuenta en cada uno. El bloque <strong>🎙 Invitados en programas</strong> suma los invitados de los capítulos de Producción Programa <strong>completados</strong> en el período, por género y por origen (UFRO o externo); también sale en el PDF y en columnas del Excel. Debajo vienen las tablas <strong>📻 Invitados por programa</strong> (con capítulos) y <strong>🗂 Invitados por tipo de contenido</strong>. El botón <strong>⬇ Invitados (CSV)</strong> descarga una fila por invitado, con las mismas columnas de la planilla que usaba UFRO Radio (tipo de contenido, invitado, género, programa, fecha) más el origen.</p>
     </div>
   </div>
 

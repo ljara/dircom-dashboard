@@ -124,6 +124,12 @@ function generarReporte(){
     <div class="box">${tablaGruposHTML(met.porCampana, 'Campaña')}</div>
   </div>`:''}
 
+  ${met.porProducto.length?`<div class="section">
+    <div class="section-title">Por producto</div>
+    <div class="box">${tablaGruposHTML(met.porProducto, 'Producto')}</div>
+    <div style="font-size:10px;color:#6b7280;margin-top:4px">Una tarea con varios productos cuenta en cada uno.</div>
+  </div>`:''}
+
 
   <div class="section">
     <div class="two-col">

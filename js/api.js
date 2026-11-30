@@ -39,6 +39,7 @@ function normalizeTarea(t){
     categoria:          t.categoria||'',
     campana:            t.campana||'',
     programa:           t.programa||'',
+    productos:          Array.isArray(t.productos) ? t.productos : [],
     invitados:          Array.isArray(t.invitados) ? t.invitados : [],
     status:             t.status||'todo',
     prioridad:          t.prioridad||'media',

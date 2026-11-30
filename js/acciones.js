@@ -64,6 +64,7 @@ async function submitTarea(existingId){
     tipo_requerimiento: document.getElementById('f-tipo_requerimiento').value,
     categoria:          document.getElementById('f-categoria').value,
     campana:            document.getElementById('f-campana').value,
+    productos:          leerProductos(),
     asignado:           document.getElementById('f-asig').value,
     prioridad:          document.getElementById('f-prior').value,
     status:             document.getElementById('f-status').value,

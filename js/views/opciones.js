@@ -3,12 +3,13 @@
 // ── Opciones ───────────────────────────────────────────────
 function renderOpcionesView(){
   // Orden fijo (siempre aparecen, aunque todavía no tengan opciones); otras listas, al final
-  const ORDEN = ['campana','categoria','tipo_requerimiento','programa','tipo_contenido'];
+  const ORDEN = ['campana','categoria','tipo_requerimiento','producto','programa','tipo_contenido'];
   const tipos = [...ORDEN, ...Object.keys(state.opciones).filter(t=>!ORDEN.includes(t))];
 
   const tipoLabel = t => t==='tipo_requerimiento'?'Tipo de requerimiento':
                          t==='categoria'?'Categoría':
                          t==='campana'?'Campaña':
+                         t==='producto'?'Producto':
                          t==='programa'?'Programa (UFROmedios)':
                          t==='tipo_contenido'?'Tipo de contenido (UFROmedios)':t;
 
@@ -26,6 +27,7 @@ function renderOpcionesView(){
             <span style="font-size:12px;color:var(--text-muted)">${valores.length} opciones</span>
           </div>
           ${tipo==='campana'?`<div style="padding:8px 14px 0;font-size:12px;color:var(--text-muted)">Macroprocesos institucionales (ej. Admisión 2027). Es opcional en cada tarea. Si quitas una, las tareas que la tienen la conservan.</div>`:''}
+          ${tipo==='producto'?`<div style="padding:8px 14px 0;font-size:12px;color:var(--text-muted)">Lo que se entrega en cada tarea (ej. nota de prensa, video, gráfica). Es opcional y se pueden elegir varios. Si quitas uno, las tareas que lo tienen lo conservan.</div>`:''}
           ${tipo==='programa'?`<div style="padding:8px 14px 0;font-size:12px;color:var(--text-muted)">Programas de UFROmedios. Se elige en cada capítulo (tareas de tipo Producción Programa). Si quitas uno, los capítulos que lo tienen lo conservan.</div>`:''}
           ${tipo==='tipo_contenido'?`<div style="padding:8px 14px 0;font-size:12px;color:var(--text-muted)">Tema de cada invitado de un capítulo (ej. Salud, Deportes). Si quitas uno, los invitados que lo tienen lo conservan.</div>`:''}
           <div style="padding:8px 0">
@@ -70,7 +72,7 @@ async function agregarOpcion(tipo){
 }
 
 async function deleteOpcion(tipo, valor){
-  const nombres={tipo_requerimiento:'Tipo de requerimiento', categoria:'Categoría', campana:'Campaña', programa:'Programa', tipo_contenido:'Tipo de contenido'};
+  const nombres={tipo_requerimiento:'Tipo de requerimiento', categoria:'Categoría', campana:'Campaña', producto:'Producto', programa:'Programa', tipo_contenido:'Tipo de contenido'};
   if(!confirm(`¿Eliminar "${valor}" de ${nombres[tipo]||tipo}?`)) return;
   setSyncing(true);
   try{

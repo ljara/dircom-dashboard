@@ -44,6 +44,36 @@ function campanaSelect(actual, dis){
   </select>`;
 }
 
+// Productos (opcional, varios por tarea): desplegable con casillas, de la lista `producto` que administra
+// la directora en Opciones. Si la tarea tiene un producto que ya se quitó de la lista, se mantiene marcado.
+function productosSelect(actuales, dis){
+  actuales = actuales || [];
+  if(dis) return `<div style="font-size:13px;padding:8px 0">${actuales.length ? actuales.map(escHtml).join(', ') : '<span style="color:var(--text-faint)">—</span>'}</div>`;
+  const opts = [...(state.opciones.producto || [])];
+  actuales.forEach(p=>{ if(!opts.includes(p)) opts.unshift(p); });
+  if(!opts.length) return `<div style="font-size:12px;color:var(--text-faint);padding:8px 0">Aún no hay productos: Administración los agrega en 🏷 Opciones.</div>`;
+  return `<details class="multi-check" id="f-productos">
+    <summary>${resumenProductos(actuales)}</summary>
+    <div class="mc-lista">
+      ${opts.map(o=>`<label class="mc-op"><input type="checkbox" value="${escHtml(o)}"${actuales.includes(o)?' checked':''} onchange="actualizarResumenProductos()"> ${escHtml(o)}</label>`).join('')}
+    </div>
+  </details>`;
+}
+function resumenProductos(lista){
+  return lista.length ? `<span class="mc-texto">${escHtml(lista.join(', '))}</span>` : '<span class="mc-texto" style="color:var(--text-faint)">Seleccionar productos…</span>';
+}
+function leerProductos(){
+  return [...document.querySelectorAll('#f-productos input:checked')].map(i=>i.value);
+}
+function actualizarResumenProductos(){
+  const s = document.querySelector('#f-productos summary');
+  if(s) s.innerHTML = resumenProductos(leerProductos());
+}
+// El desplegable de productos se cierra al hacer clic fuera de él
+document.addEventListener('click', e=>{
+  document.querySelectorAll('details.multi-check[open]').forEach(d=>{ if(!d.contains(e.target)) d.open=false; });
+});
+
 // Fuera del horario laboral (hora de Chile: de 18:00 a 8:00 y fines de semana) la casilla
 // "Enviar correo a las 8:00 del próximo día hábil" aparece marcada
 function fueraDeHorario(){
@@ -92,6 +122,7 @@ function openModal(type, item){
         <div class="form-group"><label>Tipo de requerimiento *</label>${opSelect('tipo_requerimiento', isEdit?item.tipo_requerimiento:'', 'Seleccionar tipo…')}</div>
         <div class="form-group"><label>Categoría *</label>${opSelect('categoria', isEdit?item.categoria:'', 'Seleccionar categoría…')}</div>
         <div class="form-group"><label>Campaña</label>${campanaSelect(isEdit?item.campana:'', dis)}</div>
+        <div class="form-group"><label>Productos</label>${productosSelect(isEdit?item.productos:[], dis)}</div>
         <div class="form-group"><label>Prioridad *</label>
           <select id="f-prior"${dis}>
             <option value="baja"${isEdit&&item.prioridad==='baja'?' selected':''}>Baja</option>
@@ -261,6 +292,7 @@ function viewTask(t){
         ${field('Tipo de requerimiento', t.tipo_requerimiento ? escHtml(String(t.tipo_requerimiento)) : '<span style="color:var(--text-faint)">—</span>')}
         ${field('Categoría', t.categoria ? escHtml(String(t.categoria)) : '<span style="color:var(--text-faint)">—</span>')}
         ${field('Campaña', t.campana ? `<span class="badge badge-campana">📣 ${escHtml(String(t.campana))}</span>` : '<span style="color:var(--text-faint)">—</span>')}
+        ${field('Productos', (t.productos||[]).length ? t.productos.map(p=>`<span class="badge badge-producto">${escHtml(p)}</span>`).join(' ') : '<span style="color:var(--text-faint)">—</span>')}
         ${field('Fecha de creación', formatDate(t.created))}
         ${field('Fecha límite', t.fecha ? `📅 ${formatFecha(t.fecha)}${horaTexto(t)?` · 🕙 ${horaTexto(t)}`:''}` : '<span style="color:var(--text-faint)">Sin fecha</span>')}
         ${t.status==='done' ? field('Fecha de término', t.completado ? formatDate(t.completado) : '<span style="color:var(--text-faint)">No registrada</span>') : ''}

@@ -79,6 +79,12 @@ function renderReportesView(){
       <div class="tabla-wrap">${tablaGruposHTML(met.porCampana, 'Campaña')}</div>
     </div>`:''}
 
+    ${met.porProducto.length?`<div class="section">
+      <div class="section-header"><div class="section-title">🧩 Por producto</div>
+        <span style="font-size:12px;color:var(--text-muted)">Una tarea con varios productos cuenta en cada uno</span></div>
+      <div class="tabla-wrap">${tablaGruposHTML(met.porProducto, 'Producto')}</div>
+    </div>`:''}
+
     <div class="rep-tres">
       <div class="section">
         <div class="section-header"><div class="section-title">📋 Por tipo de requerimiento</div></div>

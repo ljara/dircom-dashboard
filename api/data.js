@@ -237,6 +237,14 @@ function limpiarInvitados(v) {
   return { lista };
 }
 
+// Productos de la tarea (lista `producto` de Opciones): textos sin repetir, o null si no hay
+function limpiarProductos(v) {
+  if (v === null || v === undefined) return { lista: null };
+  if (!Array.isArray(v) || v.length > 40) return { error: 'Lista de productos no válida' };
+  const lista = [...new Set(v.map(p => String(p ?? '').trim().slice(0, 100)).filter(Boolean))];
+  return { lista: lista.length ? lista : null };
+}
+
 const errorObligatorios = campos => 'Falta completar: ' + campos.map(c => NOMBRES_CAMPOS[c]).join(', ');
 
 // La tarea va en la coordinación de la persona asignada. No se valida si la persona
@@ -581,6 +589,11 @@ export default async function handler(req, res) {
           body.invitados = inv.lista;
         }
         if ('programa' in body) body.programa = String(body.programa ?? '').trim().slice(0, 100) || null;
+        if ('productos' in body) {
+          const prod = limpiarProductos(body.productos);
+          if (prod.error) return res.status(400).json({ error: prod.error });
+          body.productos = prod.lista;
+        }
         if (body.status === 'done') body.completed_at = new Date().toISOString();
         Object.assign(body, registroAsignacion(acceso));
         const result = await sbPost('tareas', { id, ...body });
@@ -609,6 +622,11 @@ export default async function handler(req, res) {
           body.invitados = inv.lista;
         }
         if ('programa' in body) body.programa = String(body.programa ?? '').trim().slice(0, 100) || null;
+        if ('productos' in body) {
+          const prod = limpiarProductos(body.productos);
+          if (prod.error) return res.status(400).json({ error: prod.error });
+          body.productos = prod.lista;
+        }
         // Si cambia la coordinación o la persona asignada, queda registrado quién lo hizo
         const cambio =
           ('coord_id' in body && String(body.coord_id ?? '') !== String(actual.coord_id ?? '')) ||

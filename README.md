@@ -160,6 +160,18 @@ alter table tareas add column if not exists hora_inicio time;
 alter table tareas add column if not exists hora_fin time;
 ```
 
+### Productos de la tarea
+
+Desde v2.22.0 cada tarea puede llevar uno o varios **productos** (lo que se entrega: nota de prensa, video, gráfica…).
+Es opcional; se eligen en un desplegable con casillas del formulario, de la lista `producto` que administra
+Administración en 🏷 Opciones. Los editan quienes editan el resto de la tarea (no integrantes). Se ven en el
+detalle y en Reportes y el PDF ("Por producto": una tarea con varios productos cuenta en cada uno). Si un producto
+se quita de la lista, las tareas lo conservan:
+
+```sql
+alter table tareas add column if not exists productos jsonb;
+```
+
 ### Correos a las 8:00 del próximo día hábil
 
 Desde v2.21.0 el formulario de tarea tiene la casilla **Enviar correo a las 8:00 del próximo día hábil**
@@ -266,6 +278,7 @@ tablero de muestra desenfocado. Desde v2.10.0 no hay otra forma de entrar (se re
 
 ## Historial de versiones
 
+- **v2.22.0** (2026-11-30) — Productos de la tarea: varios por tarea, opcionales, en un desplegable con casillas (lista `producto` en 🏷 Opciones, solo Administración). Se ven en el detalle y en el bloque "Por producto" de Reportes y el PDF (`tareas.productos`, jsonb). Formulario de tarea más ancho
 - **v2.21.0** (2026-11-30) — Casilla "Enviar correo a las 8:00 del próximo día hábil" en el formulario de tarea, siempre visible y marcada sola de 18:00 a 8:00 y los fines de semana. El correo espera en `correos_pendientes` y sale a las 8:00 en punto (pg_cron de Supabase, con el cron de Vercel de respaldo): un solo correo por tarea, con sus datos finales; el aviso 🔔 sale al momento
 - **v2.20.0** (2026-11-27) — Hora opcional en la tarea (inicio y término, ambos opcionales) junto a la fecha límite. Se ve en la tarjeta, el detalle, el calendario (ordenado por hora), el correo de aviso y el Excel
 - **v2.19.0** (2026-11-23) — Al elegir la persona asignada, la tarea toma su coordinación y ese campo queda bloqueado mientras coincidan. Coordinador/a y "Gestiona tareas de su coordinación" asignan solo a su equipo. El servidor rechaza combinaciones nuevas de persona y coordinación que no coincidan; las tareas antiguas se pueden seguir editando

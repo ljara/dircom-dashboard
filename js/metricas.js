@@ -89,8 +89,13 @@ function resumirFilas(filas){
 }
 
 function agruparFilas(filas, clave){
+  return agruparPorLista(filas, f=>[clave(f)||'—']);
+}
+
+// Como agruparFilas, pero cada fila puede ir en varios grupos (ej. una tarea con varios productos)
+function agruparPorLista(filas, claves){
   const grupos = {};
-  filas.forEach(f=>{ const k=clave(f)||'—'; (grupos[k] ||= []).push(f); });
+  filas.forEach(f=>[...new Set(claves(f))].forEach(k=>(grupos[k] ||= []).push(f)));
   return Object.entries(grupos)
     .map(([nombre, g])=>({ nombre, ...resumirFilas(g) }))
     .sort((a,b)=>(b.creadas+b.completadas+b.pendientes)-(a.creadas+a.completadas+a.pendientes) || a.nombre.localeCompare(b.nombre,'es'));
@@ -110,6 +115,7 @@ function calcularMetricas(tareas, desde, hasta){
     porTipo:        agruparFilas(filas, f=>f.t.tipo_requerimiento||'Sin tipo'),
     porCategoria:   agruparFilas(filas, f=>f.t.categoria||'Sin categoría'),
     porCampana:     agruparFilas(filas.filter(f=>f.t.campana), f=>f.t.campana),   // solo tareas con campaña
+    porProducto:    agruparPorLista(filas, f=>f.t.productos||[]),   // una tarea con varios productos cuenta en cada uno
     porSolicitante: agruparFilas(filas, f=>nombreSolicitante(f.t.solicitante)||'Sin solicitante')   // junta mayúsculas, tildes y espacios
   };
 }
