@@ -3,9 +3,10 @@
 <head>
 <!--
   Manual de Uso — Dashboard DIRCOM UFRO
-  Versión: 2.21.0
-  Fecha: 2026-11-27
+  Versión: 2.22.0
+  Fecha: 2026-11-30
   Changelog:
+  - v2.22.0 (2026-11-30): Correo a las 8:00 del próximo día hábil para lo que se asigna fuera de horario
   - v2.21.0 (2026-11-27): Hora opcional en la tarea (inicio y término), visible en el calendario ordenado por hora
   - v2.20.0 (2026-11-23): La coordinación de la tarea se completa con la de la persona asignada; coordinadores/as asignan solo a su equipo
   - v2.19.0 (2026-11-20): Banner rojo fijo de tareas vencidas al entrar (no se cierra hasta ponerse al día)
@@ -311,6 +312,7 @@
         <li>El dashboard general muestra el estado de todas las coordinaciones de un vistazo</li>
         <li><strong>Dar acceso a una persona:</strong> en 👥 Equipo, edita a la persona (✏), escribe su correo @ufrontera.cl y elige sus <strong>Permisos</strong>. Quien aún no tiene correo aparece con "sin correo" en amarillo. Si borras a la persona o cambias su correo, pierde el acceso de inmediato</li>
         <li>Cuando creas una tarea, cambias su coordinación o persona asignada, o cambias su fecha límite, la persona asignada y su coordinador/a lo verán como aviso 🔔 al entrar y les llegará por correo. Editar el título o la descripción no genera aviso</li>
+        <li><strong>Fuera de horario:</strong> junto al botón de guardar está la casilla <strong>Enviar correo a las 8:00 del próximo día hábil</strong>. Si la marcas, el correo espera hasta las 8:00 del día hábil siguiente (viernes en la noche y fin de semana: el lunes); el aviso 🔔 del dashboard sale igual al momento. Aparece marcada sola de 18:00 a 8:00 y los fines de semana; desmárcala si la tarea es urgente. Si en la noche borras o cambias la tarea, en la mañana va un solo correo con los datos finales (o ninguno, si la borraste)</li>
         <li>Tú recibes un aviso 🔔 cuando otra persona (un coordinador/a o quien gestiona tareas) crea una tarea. Nunca recibes avisos de lo que hiciste tú</li>
         <li>La tarjeta "Vencidas" en rojo muestra tareas fuera de plazo — haz clic para ver el listado. Además, mientras haya tareas vencidas en la Dirección verás un banner rojo fijo al entrar</li>
         <li>Filtra por período: Todo / Esta semana / Este mes para ajustar las métricas del dashboard</li>

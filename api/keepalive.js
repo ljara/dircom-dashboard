@@ -2,6 +2,8 @@
 // Hace una consulta mínima a Supabase una vez al día para que el proyecto
 // (plan gratuito) no se pause por inactividad. Programado en vercel.json.
 
+import { enviarCorreosPendientes } from './data.js';
+
 const SUPABASE_URL = process.env.SUPABASE_URL;
 const SUPABASE_KEY = process.env.SUPABASE_SERVICE_KEY;
 
@@ -17,7 +19,11 @@ export default async function handler(req, res) {
       headers: { 'apikey': SUPABASE_KEY, 'Authorization': 'Bearer ' + SUPABASE_KEY }
     });
     if (!r.ok) throw new Error(`Supabase respondió ${r.status} ${r.statusText}`);
-    return res.json({ ok: true, fecha: new Date().toISOString() });
+    // Correos programados para las 8:00 (con horario de invierno en Chile, las 8:00 son las 12:00 UTC)
+    let enviados = [];
+    try { enviados = await enviarCorreosPendientes(); }
+    catch (e) { console.error('Error con los correos programados:', e); enviados = ['error: ' + e.message]; }
+    return res.json({ ok: true, enviados, fecha: new Date().toISOString() });
   } catch (e) {
     return res.status(500).json({ error: e.message });
   }

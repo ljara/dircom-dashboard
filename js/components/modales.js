@@ -44,6 +44,14 @@ function campanaSelect(actual, dis){
   </select>`;
 }
 
+// Fuera del horario laboral (hora de Chile: de 18:00 a 8:00 y fines de semana) la casilla
+// "Enviar correo a las 8:00 del próximo día hábil" aparece marcada
+function fueraDeHorario(){
+  const p = Object.fromEntries(new Intl.DateTimeFormat('en-US', { timeZone:'America/Santiago', weekday:'short', hour:'2-digit', hourCycle:'h23' })
+    .formatToParts(new Date()).map(x=>[x.type, x.value]));
+  return ['Sat','Sun'].includes(p.weekday) || +p.hour >= 18 || +p.hour < 8;
+}
+
 function openModal(type, item){
   document.getElementById('modal').style.display='flex';
   const inner=document.getElementById('modal-inner');
@@ -110,6 +118,9 @@ function openModal(type, item){
         ${extras.map(f=>`<div class="form-group field-extra"><label>${f}</label><input id="f-extra-${f}"${dis} value="${isEdit?escHtml(String(item[f]||'')):''}" placeholder="${f}"></div>`).join('')}
       </div>
       <div class="modal-footer">
+        <label class="diferir-correo" title="El aviso 🔔 del dashboard sale igual al momento; solo el correo espera. Viernes en la noche y fin de semana: el lunes a las 8:00.">
+          <input type="checkbox" id="f-diferir"${fueraDeHorario()?' checked':''}> Enviar correo a las 8:00 del próximo día hábil
+        </label>
         <button class="btn" onclick="closeModal()">Cancelar</button>
         <button class="btn btn-primary" onclick="submitTarea(${isEdit?`'${item.id}'`:'null'})">${isEdit?'Guardar cambios':'Agregar tarea'}</button>
       </div>`;

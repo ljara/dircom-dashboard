@@ -19,6 +19,8 @@ async function submitTarea(existingId){
   // Campos obligatorios (todos menos descripción y link). Al crear se exigen todos;
   // al editar no se puede vaciar uno que ya tenía valor (las tareas antiguas incompletas se pueden seguir editando)
   const original=existingId ? state.tareas.find(t=>t.id===existingId) : null;
+  // Casilla "Enviar correo a las 8:00 del próximo día hábil": no se guarda en la tarea, solo decide cuándo sale el correo
+  const diferirCorreo=!!document.getElementById('f-diferir')?.checked;
   // Integrante: solo se envían los campos que puede cambiar
   if(original && !puedeEditarTarea(original)){
     const cambios={
@@ -30,7 +32,7 @@ async function submitTarea(existingId){
     state.tareas=state.tareas.map(t=>t.id===existingId?{...t,...cambios}:t);
     render();
     showToast('Tarea actualizada ✓');
-    try{ await callAPI('updateTarea', {id:existingId, ...cambios}); await loadData(); }
+    try{ await callAPI('updateTarea', {id:existingId, ...cambios, diferirCorreo}); await loadData(); }
     catch(e){ showToast('Error al guardar: '+e.message); await loadData(); }
     return;
   }
@@ -106,9 +108,9 @@ async function submitTarea(existingId){
   // ── Confirmar en servidor en segundo plano ──
   try{
     if(existingId){
-      await callAPI('updateTarea', {id:existingId, ...body});
+      await callAPI('updateTarea', {id:existingId, ...body, diferirCorreo});
     } else {
-      await callAPI('addTarea', body);
+      await callAPI('addTarea', {...body, diferirCorreo});
     }
     // Recargar para sincronizar ID real del servidor
     await loadData();

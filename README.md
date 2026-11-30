@@ -160,6 +160,31 @@ alter table tareas add column if not exists hora_inicio time;
 alter table tareas add column if not exists hora_fin time;
 ```
 
+### Correos a las 8:00 del próximo día hábil
+
+Desde v2.21.0 el formulario de tarea tiene la casilla **Enviar correo a las 8:00 del próximo día hábil**
+(siempre visible, para todos; aparece marcada sola de 18:00 a 8:00 y los fines de semana, hora de Chile).
+Si va marcada, el aviso 🔔 se registra al momento, pero el correo queda en `correos_pendientes` hasta las 8:00
+del próximo día de lunes a viernes. Lo envían dos crons de Vercel: `api/correos-pendientes.js` (11:00 UTC,
+8:00 con horario de verano) y `api/keepalive.js` (12:00 UTC, 8:00 con horario de invierno); cada uno envía solo
+lo que ya cumplió su hora. En el plan Hobby el cron puede correr en cualquier minuto de esa hora.
+Por tarea va un solo correo con sus datos del momento; si se eliminó, no va ninguno. Si falta la tabla,
+el correo se envía al momento, como antes:
+
+```sql
+create table correos_pendientes (
+  id bigint generated always as identity primary key,
+  created_at timestamptz not null default now(),
+  enviar_desde timestamptz not null,
+  tarea_id text not null,
+  evento jsonb not null,
+  url text,
+  fecha_anterior text
+);
+create index correos_pendientes_enviar on correos_pendientes (enviar_desde);
+alter table correos_pendientes enable row level security;
+```
+
 ## Reportes
 
 Vista **📈 Reportes**: período configurable (atajos o fechas desde/hasta), filtro por coordinación
@@ -215,6 +240,7 @@ tablero de muestra desenfocado. Desde v2.10.0 no hay otra forma de entrar (se re
 
 ## Historial de versiones
 
+- **v2.21.0** (2026-11-30) — Casilla "Enviar correo a las 8:00 del próximo día hábil" en el formulario de tarea, siempre visible y marcada sola de 18:00 a 8:00 y los fines de semana. El correo espera en `correos_pendientes` y lo envía el cron de la mañana (un solo correo por tarea, con sus datos finales); el aviso 🔔 sale al momento
 - **v2.20.0** (2026-11-27) — Hora opcional en la tarea (inicio y término, ambos opcionales) junto a la fecha límite. Se ve en la tarjeta, el detalle, el calendario (ordenado por hora), el correo de aviso y el Excel
 - **v2.19.0** (2026-11-23) — Al elegir la persona asignada, la tarea toma su coordinación y ese campo queda bloqueado mientras coincidan. Coordinador/a y "Gestiona tareas de su coordinación" asignan solo a su equipo. El servidor rechaza combinaciones nuevas de persona y coordinación que no coincidan; las tareas antiguas se pueden seguir editando
 - **v2.18.0** (2026-11-20) — Banner rojo fijo de tareas vencidas en Dashboard y Tareas: no se puede cerrar y desaparece cuando ya no quedan vencidas. Integrante ve las suyas; coordinador/a y "Gestiona tareas de su coordinación", las de su coordinación; Administración y "Gestiona tareas", las de toda la Dirección. Clic: listado de esas vencidas

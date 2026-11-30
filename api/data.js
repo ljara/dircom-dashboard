@@ -258,7 +258,8 @@ function registroAsignacion(acceso) {
 // ── Avisos (🔔) ────────────────────────────────────────────
 // Cada creación, reasignación, cambio de fecha límite o paso a Revisión queda en la tabla eventos.
 // tipo: 'creada' | 'asignada' | 'fecha' | 'revision'; para = persona asignada (nombre)
-async function registrarEvento(acceso, tipo, tarea, url) {
+// diferir: el correo queda en espera hasta las 8:00 del próximo día hábil (el aviso 🔔 sale al momento)
+async function registrarEvento(acceso, tipo, tarea, url, diferir = false) {
   const evento = {
     tipo, tarea_id: tarea.id, coord_id: tarea.coord_id ?? null, para: tarea.asignado || null,
     actor_id: acceso.yo?.id || null, actor_rol: acceso.rol,
@@ -266,6 +267,10 @@ async function registrarEvento(acceso, tipo, tarea, url) {
   };
   try { await sbPost('eventos', evento); }
   catch (e) { console.error('No se pudo registrar el evento:', e); }   // el aviso no debe frenar el cambio
+  if (diferir) {
+    try { return await programarCorreo(evento, tarea, url); }
+    catch (e) { console.error('No se pudo programar el correo; se envía ahora:', e); }
+  }
   return enviarCorreos(evento, tarea, url);
 }
 
@@ -388,6 +393,79 @@ async function enviarCorreos(evento, tarea, url) {
   }
 }
 
+// ── Correos programados ────────────────────────────────────
+// Casilla "Enviar correo a las 8:00 del próximo día hábil" del formulario de tarea: el correo queda en
+// correos_pendientes y lo envía el cron de la mañana (api/correos-pendientes.js y api/keepalive.js).
+const ZONA = 'America/Santiago';
+const horaChile = t => +new Intl.DateTimeFormat('en-GB', { timeZone: ZONA, hour: '2-digit', hourCycle: 'h23' }).format(t);
+
+// Las 8:00 (hora de Chile) del próximo día de lunes a viernes que aún no llega
+export function proximaJornada(ahora = new Date()) {
+  const p = Object.fromEntries(new Intl.DateTimeFormat('en-CA', { timeZone: ZONA, year: 'numeric', month: '2-digit', day: '2-digit' })
+    .formatToParts(ahora).map(x => [x.type, x.value]));
+  for (let i = 0; i < 8; i++) {
+    const dia = new Date(Date.UTC(+p.year, +p.month - 1, +p.day + i));
+    if ([0, 6].includes(dia.getUTCDay())) continue;
+    // En Chile las 8:00 son las 11:00 o las 12:00 UTC, según el horario de verano o invierno
+    const ocho = [11, 12].map(h => new Date(dia.getTime() + h * 36e5)).find(t => horaChile(t) === 8);
+    if (ocho && ocho > ahora) return ocho;
+  }
+  throw new Error('No se pudo calcular la próxima jornada');
+}
+
+async function programarCorreo(evento, tarea, url) {
+  const cuando = proximaJornada();
+  await sbPost('correos_pendientes', {
+    enviar_desde: cuando.toISOString(), tarea_id: tarea.id, evento, url,
+    fecha_anterior: tarea.fecha_anterior ? String(tarea.fecha_anterior).slice(0, 10) : null
+  });
+  const dia = cuando.toLocaleDateString('es-CL', { timeZone: ZONA, weekday: 'long', day: 'numeric', month: 'long' });
+  return `correo programado para el ${dia} a las 8:00`;
+}
+
+// Envía los correos programados cuya hora ya llegó. Por tarea va un solo correo con sus datos de ese momento:
+// - asignación: el de "nueva tarea" o "asignada" más reciente, si la persona sigue siendo la misma
+//   (si la reasignaron después con aviso inmediato, ese ya le llegó); incluye cambios de fecha posteriores
+// - cambio de fecha: solo si la fecha sigue distinta de la original
+// - revisión: solo si la tarea sigue en Revisión
+// Si la tarea se eliminó, no se envía nada.
+export async function enviarCorreosPendientes() {
+  const filas = await sbGet('correos_pendientes',
+    `enviar_desde=lte.${encodeURIComponent(new Date().toISOString())}&order=id.asc`);
+  const porTarea = new Map();
+  filas.forEach(f => porTarea.set(f.tarea_id, [...(porTarea.get(f.tarea_id) || []), f]));
+  const resultados = [];
+  for (const [tareaId, lista] of porTarea) {
+    try {
+      const [tarea] = await sbGet('tareas', `id=eq.${encodeURIComponent(tareaId)}`);
+      if (!tarea) resultados.push(`${tareaId}: eliminada, sin correo`);
+      else {
+        const actual = e => ({ ...e, para: tarea.asignado || null, coord_id: tarea.coord_id ?? null });
+        const asig = lista.filter(f => ['creada', 'asignada'].includes(f.evento.tipo));
+        const ultima = asig.at(-1);
+        if (ultima) {
+          if (String(ultima.evento.para ?? '') === String(tarea.asignado ?? '')) {
+            const tipo = asig.some(f => f.evento.tipo === 'creada') ? 'creada' : 'asignada';
+            resultados.push(await enviarCorreos(actual({ ...ultima.evento, tipo }), tarea, ultima.url));
+          }
+        } else {
+          const fechas = lista.filter(f => f.evento.tipo === 'fecha');
+          const anterior = fechas[0]?.fecha_anterior;
+          if (fechas.length && String(anterior ?? '').slice(0, 10) !== String(tarea.fecha ?? '').slice(0, 10))
+            resultados.push(await enviarCorreos(actual(fechas.at(-1).evento), { ...tarea, fecha_anterior: anterior }, fechas.at(-1).url));
+        }
+        const rev = lista.filter(f => f.evento.tipo === 'revision').at(-1);
+        if (rev && tarea.status === 'review') resultados.push(await enviarCorreos(actual(rev.evento), tarea, rev.url));
+      }
+    } catch (e) {
+      console.error('Error con un correo programado:', e);
+      resultados.push(`${tareaId}: error ${e.message}`);
+    }
+    await sbDeleteWhere('correos_pendientes', `id=in.(${lista.map(f => f.id).join(',')})`);
+  }
+  return resultados;
+}
+
 // Modo prueba: el resultado del envío vuelve al navegador para mostrarlo
 const resumenCorreo = r => (process.env.CORREO_PRUEBA || '').trim() && r ? { correo: r } : {};
 
@@ -484,7 +562,7 @@ export default async function handler(req, res) {
       case 'addTarea': {
         const id = 't' + Date.now();
         // completed_at y asignado_* los gestiona el servidor
-        const { completed_at, asignado_por, asignado_at, ...body } = data;
+        const { completed_at, asignado_por, asignado_at, diferirCorreo, ...body } = data;
         const motivo = denegar(acceso, action, body);
         if (motivo) return res.status(403).json({ error: motivo });
         const faltan = OBLIGATORIOS_TAREA.filter(c => vacio(body[c]));
@@ -502,12 +580,13 @@ export default async function handler(req, res) {
         if (body.status === 'done') body.completed_at = new Date().toISOString();
         Object.assign(body, registroAsignacion(acceso));
         const result = await sbPost('tareas', { id, ...body });
-        const correo = await registrarEvento(acceso, 'creada', { id, ...body }, urlApp);
+        const correo = await registrarEvento(acceso, 'creada', { id, ...body }, urlApp, diferirCorreo === true);
         return res.json({ ok: true, id, data: result, ...resumenCorreo(correo) });
       }
 
       case 'updateTarea': {
-        const { id, completed_at, asignado_por, asignado_at, ...body } = data;
+        const { id, completed_at, asignado_por, asignado_at, diferirCorreo, ...body } = data;
+        const diferir = diferirCorreo === true;
         // Campos obligatorios que vienen vacíos: solo se rechaza si la tarea ya tenía valor
         // (las tareas antiguas incompletas se pueden seguir editando)
         const vacios = OBLIGATORIOS_TAREA.filter(c => c in body && vacio(body[c]));
@@ -541,11 +620,11 @@ export default async function handler(req, res) {
         await syncCompletedAt(id, body.status);
         const tarea = { id, ...actual, ...body };
         const correos = [];
-        if (cambio) correos.push(await registrarEvento(acceso, 'asignada', tarea, urlApp));
+        if (cambio) correos.push(await registrarEvento(acceso, 'asignada', tarea, urlApp, diferir));
         // Cambio de fecha límite (si además se reasignó, basta el aviso de asignación, que trae la fecha)
         else if ('fecha' in body && String(body.fecha ?? '').slice(0, 10) !== String(actual.fecha ?? '').slice(0, 10))
-          correos.push(await registrarEvento(acceso, 'fecha', { ...tarea, fecha_anterior: actual.fecha }, urlApp));
-        if (body.status === 'review' && actual.status !== 'review') correos.push(await registrarEvento(acceso, 'revision', tarea, urlApp));
+          correos.push(await registrarEvento(acceso, 'fecha', { ...tarea, fecha_anterior: actual.fecha }, urlApp, diferir));
+        if (body.status === 'review' && actual.status !== 'review') correos.push(await registrarEvento(acceso, 'revision', tarea, urlApp, diferir));
         return res.json({ ok: true, ...resumenCorreo(correos.join(' · ')) });
       }
 

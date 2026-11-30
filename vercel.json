@@ -7,9 +7,13 @@
     },
     "api/keepalive.js": {
       "regions": ["gru1"]
+    },
+    "api/correos-pendientes.js": {
+      "regions": ["gru1"]
     }
   },
   "crons": [
+    { "path": "/api/correos-pendientes", "schedule": "0 11 * * *" },
     { "path": "/api/keepalive", "schedule": "0 12 * * *" }
   ]
 }
