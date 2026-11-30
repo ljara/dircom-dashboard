@@ -1,7 +1,8 @@
-// api/correos-pendientes.js — Vercel Cron Job
+// api/correos-pendientes.js — envío de los correos programados
 // Envía los correos que se programaron para las 8:00 del próximo día hábil (casilla del formulario de tarea).
-// Corre a las 11:00 UTC (8:00 en Chile con horario de verano); api/keepalive.js, a las 12:00 UTC,
-// hace lo mismo y cubre el horario de invierno. Solo envía los que ya cumplieron su hora.
+// Lo llama pg_cron de Supabase de lunes a viernes a las 11:00 y 12:00 UTC en punto (8:00 en Chile con
+// horario de verano o de invierno; ver README). Solo envía los que ya cumplieron su hora.
+// Respaldo: api/keepalive.js (cron de Vercel, 12:00 UTC) hace lo mismo si un día falla Supabase.
 
 import { enviarCorreosPendientes } from './data.js';
 

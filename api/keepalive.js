@@ -19,7 +19,7 @@ export default async function handler(req, res) {
       headers: { 'apikey': SUPABASE_KEY, 'Authorization': 'Bearer ' + SUPABASE_KEY }
     });
     if (!r.ok) throw new Error(`Supabase respondió ${r.status} ${r.statusText}`);
-    // Correos programados para las 8:00 (con horario de invierno en Chile, las 8:00 son las 12:00 UTC)
+    // Respaldo de los correos programados para las 8:00 (los envía pg_cron de Supabase; si un día falla, salen aquí)
     let enviados = [];
     try { enviados = await enviarCorreosPendientes(); }
     catch (e) { console.error('Error con los correos programados:', e); enviados = ['error: ' + e.message]; }

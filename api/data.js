@@ -395,7 +395,8 @@ async function enviarCorreos(evento, tarea, url) {
 
 // ── Correos programados ────────────────────────────────────
 // Casilla "Enviar correo a las 8:00 del próximo día hábil" del formulario de tarea: el correo queda en
-// correos_pendientes y lo envía el cron de la mañana (api/correos-pendientes.js y api/keepalive.js).
+// correos_pendientes y lo envía api/correos-pendientes.js, que llama pg_cron de Supabase a las 8:00 en punto
+// (api/keepalive.js, el cron de Vercel, lo repite como respaldo).
 const ZONA = 'America/Santiago';
 const horaChile = t => +new Intl.DateTimeFormat('en-GB', { timeZone: ZONA, hour: '2-digit', hourCycle: 'h23' }).format(t);
 
@@ -429,9 +430,13 @@ async function programarCorreo(evento, tarea, url) {
 // - cambio de fecha: solo si la fecha sigue distinta de la original
 // - revisión: solo si la tarea sigue en Revisión
 // Si la tarea se eliminó, no se envía nada.
+// Las filas se borran al tomarlas (DELETE que devuelve lo borrado): si dos envíos coinciden
+// (pg_cron de Supabase y el respaldo de Vercel), cada correo lo toma solo uno y no sale repetido.
 export async function enviarCorreosPendientes() {
-  const filas = await sbGet('correos_pendientes',
-    `enviar_desde=lte.${encodeURIComponent(new Date().toISOString())}&order=id.asc`);
+  const r = await fetch(`${SUPABASE_URL}/rest/v1/correos_pendientes?enviar_desde=lte.${encodeURIComponent(new Date().toISOString())}`,
+    { method: 'DELETE', headers });
+  if (!r.ok) throw new Error(`Error tomando correos_pendientes: ${r.status} ${r.statusText}`);
+  const filas = (await r.json()).sort((a, b) => a.id - b.id);
   const porTarea = new Map();
   filas.forEach(f => porTarea.set(f.tarea_id, [...(porTarea.get(f.tarea_id) || []), f]));
   const resultados = [];
@@ -461,7 +466,6 @@ export async function enviarCorreosPendientes() {
       console.error('Error con un correo programado:', e);
       resultados.push(`${tareaId}: error ${e.message}`);
     }
-    await sbDeleteWhere('correos_pendientes', `id=in.(${lista.map(f => f.id).join(',')})`);
   }
   return resultados;
 }
