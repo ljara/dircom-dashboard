@@ -272,6 +272,7 @@ function viewTask(t){
     .join('');
 
   document.getElementById('modal').style.display='flex';
+  document.getElementById('modal-inner').classList.add('modal-ancho');   // mismo ancho que el formulario de tarea
   document.getElementById('modal-inner').innerHTML = `
     <div class="modal-header">
       <h2>Detalle de tarea</h2>
