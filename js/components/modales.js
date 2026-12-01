@@ -135,14 +135,18 @@ function openModal(type, item){
             ${(isEdit?estadosPermitidos(item):['todo','progress','review','done']).map(s=>`<option value="${s}"${isEdit&&item.status===s?' selected':(!isEdit&&s==='todo'?' selected':'')}>${statusLabel(s)}</option>`).join('')}
           </select>
         </div>
-        <div class="form-group"><label>Fecha límite *</label><input type="date" id="f-fecha"${dis} required value="${isEdit?(item.fecha||''):''}"></div>
-        <div class="form-group"><label>Hora (opcional)</label>
-          <div style="display:flex;align-items:center;gap:8px">
-            <input type="time" id="f-hora-ini"${dis} value="${isEdit?(item.horaInicio||''):''}" aria-label="Hora de inicio" style="flex:1">
-            <span style="color:var(--text-muted);font-size:13px">a</span>
-            <input type="time" id="f-hora-fin"${dis} value="${isEdit?(item.horaFin||''):''}" aria-label="Hora de término (opcional)" style="flex:1">
+        <div class="form-group">
+          <div class="fila-fecha-hora">
+            <div><label>Fecha límite *</label><input type="date" id="f-fecha"${dis} required value="${isEdit?(item.fecha||''):''}"></div>
+            <div><label>Hora (opcional)</label>
+              <div style="display:flex;align-items:center;gap:8px">
+                <input type="time" id="f-hora-ini"${dis} value="${isEdit?(item.horaInicio||''):''}" aria-label="Hora de inicio" style="flex:1">
+                <span style="color:var(--text-muted);font-size:13px">a</span>
+                <input type="time" id="f-hora-fin"${dis} value="${isEdit?(item.horaFin||''):''}" aria-label="Hora de término (opcional)" style="flex:1">
+              </div>
+            </div>
           </div>
-          <div style="font-size:11px;color:var(--text-faint);margin-top:4px">Por ejemplo, a qué hora sale y vuelve a la oficina. La hora de término también es opcional.</div>
+          <div style="font-size:11px;color:var(--text-faint);margin-top:4px">Hora: por ejemplo, a qué hora sale y vuelve a la oficina. La hora de término también es opcional.</div>
         </div>
         <div class="form-group"><label>Link</label><input id="f-link" type="url" value="${isEdit?escHtml(item.link||''):''}" placeholder="https://"></div>
         ${seccionInvitadosHTML(isEdit?item:null, dis)}
