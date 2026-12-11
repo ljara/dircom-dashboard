@@ -96,7 +96,7 @@
 </nav>
 
 <main class="main" id="main-content"></main>
-<div class="modal-backdrop" id="modal" style="display:none" onclick="if(event.target===this)closeModal()">
+<div class="modal-backdrop" id="modal" style="display:none" onclick="if(event.target===this&&!this.dataset.fijo)closeModal()">
   <div class="modal" id="modal-inner"></div>
 </div>
 <div class="toast" id="toast"></div>

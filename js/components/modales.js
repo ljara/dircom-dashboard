@@ -83,7 +83,9 @@ function fueraDeHorario(){
 }
 
 function openModal(type, item){
-  document.getElementById('modal').style.display='flex';
+  const modal=document.getElementById('modal');
+  modal.style.display='flex';
+  modal.dataset.fijo='1';   // formulario: un clic fuera no lo cierra (se perdería lo escrito); solo ✕ o Cancelar
   const inner=document.getElementById('modal-inner');
   inner.classList.toggle('modal-ancho', type==='tarea');   // el formulario de tarea es más largo: va más ancho
   const isEdit = item !== null;
@@ -209,7 +211,9 @@ function openModal(type, item){
 }
 
 function closeModal(){
-  document.getElementById('modal').style.display='none';
+  const modal=document.getElementById('modal');
+  modal.style.display='none';
+  delete modal.dataset.fijo;
   document.getElementById('modal-inner').classList.remove('modal-ancho');
 }
 
